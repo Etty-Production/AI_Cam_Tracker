@@ -1,0 +1,171 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="RTSP.AlertSettingsWindow"
+        Title="Настройки оповещений"
+        Width="500" Height="700"
+        MinWidth="440" MinHeight="560"
+        WindowStartupLocation="CenterOwner"
+        CanResize="True">
+
+    <Grid RowDefinitions="*,Auto" Background="#1E1E1E">
+
+        <ScrollViewer Grid.Row="0" Padding="0,0,4,0">
+            <StackPanel Spacing="10" Margin="16,14,16,4">
+
+                <!-- ── Global ─────────────────────────────────────── -->
+                <CheckBox x:Name="EnabledCheck"
+                          Content="Включить оповещения Telegram"
+                          FontWeight="SemiBold" FontSize="14"
+                          Foreground="White"/>
+
+                <Border Background="#252526" CornerRadius="6" Padding="14,12">
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="Telegram Bot" FontWeight="SemiBold"
+                                   Foreground="White" FontSize="13"/>
+
+                        <TextBlock Text="Bot Token" Foreground="White" Opacity="0.6" FontSize="11"/>
+                        <TextBox x:Name="BotTokenBox"
+                                 Watermark="123456789:ABCdef-ghijklmnop..."
+                                 PasswordChar="●"/>
+
+                        <TextBlock Text="Chat ID" Foreground="White" Opacity="0.6" FontSize="11" Margin="0,4,0,0"/>
+                        <Grid ColumnDefinitions="*,8,80">
+                            <TextBox x:Name="ChatIdBox" Watermark="@username или -100123456"/>
+                            <Button Grid.Column="2" x:Name="TestButton"
+                                    Content="Тест" Click="OnTestClick"
+                                    HorizontalAlignment="Stretch"/>
+                        </Grid>
+                        <TextBlock x:Name="TestResultText" FontSize="11" IsVisible="False"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- ── Camera selector ───────────────────────────── -->
+                <Border Background="#252526" CornerRadius="6" Padding="14,12">
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="Правила для камеры" FontWeight="SemiBold"
+                                   Foreground="White" FontSize="13"/>
+                        <ComboBox x:Name="CameraCombo"
+                                  HorizontalAlignment="Stretch"
+                                  SelectionChanged="OnCameraComboChanged"/>
+                        <TextBlock x:Name="NoCamerasText"
+                                   Text="Добавьте камеры в список для настройки правил."
+                                   Foreground="White" Opacity="0.5" FontSize="11"
+                                   IsVisible="False" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- ── Rules (shown only when camera selected) ───── -->
+                <StackPanel x:Name="RulesPanel" IsVisible="False" Spacing="10">
+
+                    <!-- Rule 1: Dwell time -->
+                    <Border Background="#252526" CornerRadius="6" Padding="14,12">
+                        <StackPanel Spacing="8">
+                            <CheckBox x:Name="DwellEnabledCheck"
+                                      Content="Правило 1 — время нахождения в зоне"
+                                      Foreground="White" FontWeight="SemiBold"/>
+                            <StackPanel x:Name="DwellPanel" Spacing="6" Margin="22,0,0,0">
+                                <TextBlock Foreground="White" Opacity="0.7" FontSize="12"
+                                           Text="Оповещать если объект в активной зоне дольше:"/>
+                                <Grid ColumnDefinitions="*,10,Auto">
+                                    <NumericUpDown x:Name="DwellThresholdBox"
+                                                   Value="5" Minimum="1" Maximum="3600"/>
+                                    <TextBlock Grid.Column="2" Text="сек"
+                                               VerticalAlignment="Center" Foreground="White" Opacity="0.7"/>
+                                </Grid>
+                                <TextBlock Foreground="White" Opacity="0.7" FontSize="12"
+                                           Text="Интервал между повторными сообщениями:"/>
+                                <Grid ColumnDefinitions="*,10,Auto">
+                                    <NumericUpDown x:Name="DwellCooldownBox"
+                                                   Value="60" Minimum="10" Maximum="86400"/>
+                                    <TextBlock Grid.Column="2" Text="сек"
+                                               VerticalAlignment="Center" Foreground="White" Opacity="0.7"/>
+                                </Grid>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Rule 2: Frequency -->
+                    <Border Background="#252526" CornerRadius="6" Padding="14,12">
+                        <StackPanel Spacing="8">
+                            <CheckBox x:Name="FreqEnabledCheck"
+                                      Content="Правило 2 — частота появлений"
+                                      Foreground="White" FontWeight="SemiBold"/>
+                            <StackPanel x:Name="FreqPanel" Spacing="6" Margin="22,0,0,0">
+                                <TextBlock Foreground="White" Opacity="0.7" FontSize="12"
+                                           Text="Оповещать если объект появлялся более:"/>
+                                <Grid ColumnDefinitions="*,10,70,10,90,10,Auto">
+                                    <NumericUpDown x:Name="FreqMaxBox"
+                                                   Value="3" Minimum="1" Maximum="1000"/>
+                                    <TextBlock Grid.Column="2" Text="раз за"
+                                               VerticalAlignment="Center" Foreground="White" Opacity="0.7"
+                                               HorizontalAlignment="Center"/>
+                                    <NumericUpDown x:Name="FreqWindowBox" Grid.Column="4"
+                                                   Value="30" Minimum="5" Maximum="3600"/>
+                                    <TextBlock Grid.Column="6" Text="сек"
+                                               VerticalAlignment="Center" Foreground="White" Opacity="0.7"/>
+                                </Grid>
+                                <TextBlock Foreground="White" Opacity="0.7" FontSize="12"
+                                           Text="Интервал между повторными сообщениями:"/>
+                                <Grid ColumnDefinitions="*,10,Auto">
+                                    <NumericUpDown x:Name="FreqCooldownBox"
+                                                   Value="60" Minimum="10" Maximum="86400"/>
+                                    <TextBlock Grid.Column="2" Text="сек"
+                                               VerticalAlignment="Center" Foreground="White" Opacity="0.7"/>
+                                </Grid>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Rule 3: Count -->
+                    <Border Background="#252526" CornerRadius="6" Padding="14,12">
+                        <StackPanel Spacing="8">
+                            <CheckBox x:Name="CountEnabledCheck"
+                                      Content="Правило 3 — количество объектов в зоне"
+                                      Foreground="White" FontWeight="SemiBold"/>
+                            <StackPanel x:Name="CountPanel" Spacing="6" Margin="22,0,0,0">
+                                <Grid ColumnDefinitions="Auto,10,*,10,Auto">
+                                    <CheckBox x:Name="CountAboveCheck"
+                                              Content="Больше чем" Foreground="White"/>
+                                    <NumericUpDown x:Name="CountAboveBox" Grid.Column="2"
+                                                   Value="5" Minimum="0" Maximum="9999"/>
+                                    <TextBlock Grid.Column="4" Text="объектов"
+                                               VerticalAlignment="Center" Foreground="White" Opacity="0.7"/>
+                                </Grid>
+                                <Grid ColumnDefinitions="Auto,10,*,10,Auto">
+                                    <CheckBox x:Name="CountBelowCheck"
+                                              Content="Меньше чем" Foreground="White"/>
+                                    <NumericUpDown x:Name="CountBelowBox" Grid.Column="2"
+                                                   Value="1" Minimum="0" Maximum="9999"/>
+                                    <TextBlock Grid.Column="4" Text="объектов"
+                                               VerticalAlignment="Center" Foreground="White" Opacity="0.7"/>
+                                </Grid>
+                                <TextBlock Foreground="White" Opacity="0.7" FontSize="12"
+                                           Text="Интервал между повторными сообщениями:"/>
+                                <Grid ColumnDefinitions="*,10,Auto">
+                                    <NumericUpDown x:Name="CountCooldownBox"
+                                                   Value="60" Minimum="10" Maximum="86400"/>
+                                    <TextBlock Grid.Column="2" Text="сек"
+                                               VerticalAlignment="Center" Foreground="White" Opacity="0.7"/>
+                                </Grid>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Buttons -->
+        <Border Grid.Row="1" Background="#252526" Padding="16,10">
+            <Grid ColumnDefinitions="*,10,*">
+                <Button Content="💾 Сохранить"
+                        Click="OnSaveClick"
+                        HorizontalAlignment="Stretch" Height="34"/>
+                <Button Grid.Column="2" Content="Отмена"
+                        Click="OnCancelClick"
+                        HorizontalAlignment="Stretch" Height="34"/>
+            </Grid>
+        </Border>
+
+    </Grid>
+</Window>

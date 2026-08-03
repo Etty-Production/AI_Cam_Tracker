@@ -1,0 +1,79 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="using:RTSP"
+        xmlns:entities="using:RTSP.Domain.Entities"
+        x:Class="RTSP.ZoneEditorWindow"
+        Title="Неактивные зоны"
+        Width="720" Height="680"
+        MinWidth="580" MinHeight="520"
+        WindowStartupLocation="CenterOwner">
+
+    <Grid RowDefinitions="Auto,*,Auto,Auto">
+
+        <!-- ─── Строка выбора камеры ─── -->
+        <Border Grid.Row="0" Background="#252526" Padding="10,8">
+            <StackPanel Orientation="Horizontal" Spacing="10">
+                <TextBlock Text="Камера:" VerticalAlignment="Center" Foreground="White"/>
+                <ComboBox x:Name="CameraCombo"
+                          Width="280"
+                          SelectionChanged="OnCameraSelectionChanged">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="entities:Camera">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <Border Background="#3A3A3A" CornerRadius="3" Padding="4,1">
+                                    <TextBlock Text="{Binding TypeLabel}" FontSize="9" FontWeight="Bold" Foreground="White"/>
+                                </Border>
+                                <TextBlock Text="{Binding Name}" Foreground="White"/>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+                <TextBlock x:Name="StreamStatus"
+                           Text="Выберите камеру"
+                           VerticalAlignment="Center"
+                           Foreground="White" Opacity="0.55"
+                           FontSize="11"/>
+            </StackPanel>
+        </Border>
+
+        <!-- ─── Видео + холст зон (наложены) ─── -->
+        <Border Grid.Row="1" Background="#0A0A0A" Margin="10,10,10,6">
+            <Grid>
+                <!-- Видеопоток выбранной камеры -->
+                <Image x:Name="PreviewImage"
+                       Stretch="Fill"
+                       VerticalAlignment="Stretch"
+                       HorizontalAlignment="Stretch"/>
+                <!-- Прозрачный холст для рисования зон поверх видео -->
+                <local:ZoneCanvas x:Name="ZoneCanvas"/>
+            </Grid>
+        </Border>
+
+        <!-- ─── Кнопки управления зонами ─── -->
+        <StackPanel Grid.Row="2"
+                    Orientation="Horizontal"
+                    Spacing="6"
+                    HorizontalAlignment="Center"
+                    Margin="10,0,10,6">
+            <Button Content="✓ Завершить зону" Click="OnFinishZone" Foreground="White" Width="140" Height="30"/>
+            <Button Content="✕ Отмена"          Click="OnCancelZone" Foreground="White" Width="90"  Height="30"/>
+            <Button Content="⌫ Удалить последнюю" Click="OnDeleteLast"  Foreground="White" Width="155" Height="30"/>
+            <Button Content="⊗ Очистить всё"    Click="OnClearAll"   Foreground="White" Width="120" Height="30"/>
+        </StackPanel>
+
+        <!-- ─── Статус + сохранить / закрыть ─── -->
+        <Grid Grid.Row="3" ColumnDefinitions="*,Auto" Margin="10,0,10,10">
+            <TextBlock Grid.Column="0"
+                       x:Name="StatusText"
+                       Text="Выберите камеру, затем рисуйте зоны"
+                       VerticalAlignment="Center"
+                       FontSize="11"
+                       Opacity="0.6"/>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                <Button Content="💾 Сохранить" Click="OnSave"  Foreground="White" Width="110" Height="30"/>
+                <Button Content="Закрыть"      Click="OnClose"                    Width="80"  Height="30"/>
+            </StackPanel>
+        </Grid>
+
+    </Grid>
+</Window>
